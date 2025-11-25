@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Brainrots Giveaway</title>
+    <meta name="description" content="Claim limited-time pets before they expire. Join the Brazilian Spyder group event now!">
+    
+    <!-- Open Graph / Facebook / Discord -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://live-brainrots-giveaway.vercel.app/">
+    <meta property="og:title" content="Live Brainrots Giveaway">
+    <meta property="og:description" content="Claim limited-time pets before they expire. Join the Brazilian Spyder group event now!">
+    <meta property="og:image" content="https://brainroot.netlify.app/images/Meowl.png">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://live-brainrots-giveaway.vercel.app/">
+    <meta property="twitter:title" content="Live Brainrots Giveaway">
+    <meta property="twitter:description" content="Claim limited-time pets before they expire. Join the Brazilian Spyder group event now!">
+    <meta property="twitter:image" content="https://brainroot.netlify.app/images/Meowl.png">
+    
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#9333ea">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              background: 'hsl(220 18% 8%)',
+              surface: 'hsl(220 17% 10%)',
+              surfaceHighlight: 'hsl(220 15% 12%)',
+              primary: 'hsl(265 85% 62%)',
+              primaryHover: 'hsl(265 85% 66%)',
+            },
+            animation: {
+              'ping-slow': 'ping 2s cubic-bezier(0, 0, 0.2, 1) infinite',
+            }
+          }
+        }
+      }
+    </script>
+
+    <!-- React & ReactDOM (UMD) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel Standalone -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: hsl(220 17% 10%); }
+      ::-webkit-scrollbar-thumb { background: hsl(220 14% 18%); border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: hsl(220 14% 25%); }
+
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes scaleIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+      
+      .animate-fadeIn { animation: fadeIn 0.3s ease-out forwards; }
+      .animate-scaleIn { animation: scaleIn 0.2s ease-out forwards; }
+      .animate-slideIn { animation: slideIn 0.3s ease-out forwards; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-background text-gray-100 antialiased min-h-screen font-sans">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef, useCallback } = React;
+
+      // --- CONSTANTS ---
+      // EDIT THESE LINKS HERE
+      const GAME_URL = "https://roblox.kg/games/109983668079237/Steal-a-Brainrot?privateServerLinkCode=48066205201145309723142978517212";
+      const YOUTUBE_URL = "https://www.youtube.com/@StrangerToGargatuanTV";
+      const TIKTOK_URL = "https://www.tiktok.com/@carlzisnothere";
+      const GROUP_URL = "https://www.roblox.com/communities/35815907/BRAZILIAN-SPYDER#!/about";
+      const GROUP_ID = 35815907;
+
+      const PETS = [
+        { id: "1", name: "Meowl", image: "https://brainroot.netlify.app/images/Meowl.png", rarity: "radioactive" },
+        { id: "2", name: "StrawberryElephant", image: "https://brainroot.netlify.app/images/StrawberryElephant.png", rarity: "radioactive" },
+        { id: "3", name: "Lavadorito Spinito", image: "https://brainroot.netlify.app/images/Gemini.png", rarity: "secret" },
+        { id: "4", name: "W or L", image: "https://brainroot.netlify.app/images/WorL.png", rarity: "secret" },
+        { id: "5", name: "67", image: "https://brainroot.netlify.app/images/67.png", rarity: "secret" },
+        { id: "6", name: "La Supreme Combinasion", image: "https://static.beebom.com/wp-content/uploads/2025/07/La-Supreme-Combinasion.jpg", rarity: "secret" },
+        { id: "7", name: "Ketupat Kepat", image: "https://static.beebom.com/wp-content/uploads/2025/07/Ketupat-Kepat.jpg", rarity: "secret" },
+        { id: "8", name: "Ketchuru and Musturu", image: "https://static.beebom.com/wp-content/uploads/2025/07/Ketchuru-and-Musturu-1.jpg", rarity: "secret" }
+      ];
+
+      const MAX_SELECTION = 3;
+
+      // --- SERVICES ---
+      // Helper for CORS proxy to ensure it works on localhost/file://
+      const fetchWithProxy = async (targetUrl) => {
+        try {
+          // Using corsproxy.io to bypass CORS issues on client-side
+          const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`;
+          const response = await fetch(proxyUrl);
+          if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+          return await response.json();
+        } catch (error) {
+          console.warn("Proxy fetch failed, trying direct...", error);
+          // Fallback to direct fetch (might fail due to CORS but worth a try)
+          try {
+            const directResponse = await fetch(targetUrl);
+            if (!directResponse.ok) throw new Error("Direct fetch failed");
+            return await directResponse.json();
+          } catch (e) {
+            console.error("All fetch attempts failed", e);
+            throw e;
+          }
+        }
+      };
+
+      const searchRobloxUser = async (username) => {
+        try {
+          // Search for user
+          // Trying direct roblox API via proxy first as roproxy can sometimes be rate limited
+          const searchData = await fetchWithProxy(`https://users.roblox.com/v1/users/search?keyword=${encodeURIComponent(username)}&limit=10`);
+          
+          if (!searchData.data || searchData.data.length === 0) return null;
+          
+          // Find exact match or take the first result
+          const user = searchData.data.find((u) => u.name.toLowerCase() === username.toLowerCase()) || searchData.data[0];
+          const userId = user.id;
+          
+          // Get user details
+          const userData = await fetchWithProxy(`https://users.roblox.com/v1/users/${userId}`);
+          
+          // Get avatar
+          const avatarData = await fetchWithProxy(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`);
+          const avatarUrl = avatarData.data?.[0]?.imageUrl;
+          
+          return {
+            id: userData.id,
+            name: userData.name,
+            displayName: userData.displayName,
+            description: userData.description,
+            created: userData.created,
+            avatarUrl: avatarUrl
+          };
+        } catch (e) {
+          console.error("Fetch error", e);
+          return null; 
+        }
+      };
+
+      const getGroupMembers = async (groupId) => {
+        try {
+          const data = await fetchWithProxy(`https://groups.roblox.com/v1/groups/${groupId}/users?limit=50&sortOrder=Desc`);
+          return data.data || [];
+        } catch (e) {
+          console.error("Group fetch error", e);
+          return [];
+        }
+      };
+
+      const getBatchAvatars = async (userIds) => {
+        try {
+          if (userIds.length === 0) return {};
+          const data = await fetchWithProxy(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userIds.join(',')}&size=150x150&format=Png&isCircular=false`);
+          
+          const avatarMap = {};
+          data.data?.forEach((item) => {
+            avatarMap[item.targetId] = item.imageUrl;
+          });
+          return avatarMap;
+        } catch (e) {
+          console.error("Avatar batch fetch error", e);
+          return {};
+        }
+      };
+
+      // --- COMPONENTS ---
+
+      // Toast
+      const ToastItem = ({ toast, removeToast }) => {
+        useEffect(() => {
+          const timer = setTimeout(() => {
+            removeToast(toast.id);
+          }, 3000);
+          return () => clearTimeout(timer);
+        }, [toast.id, removeToast]);
+
+        return (
+          <div className={`
+            min-w-[300px] p-4 rounded-lg shadow-lg border border-surfaceHighlight 
+            animate-[slideIn_0.3s_ease-out] flex items-start gap-3
+            ${toast.type === 'error' ? 'bg-red-900/90 text-white' : 'bg-surface text-gray-100'}
+          `}>
+            <div className="flex-1">
+              <h4 className="font-semibold text-sm mb-0.5">{toast.title}</h4>
+              <p className="text-xs text-gray-300">{toast.message}</p>
+            </div>
+            <button 
+              onClick={() => removeToast(toast.id)}
+              className="text-gray-400 hover:text-white transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        );
+      };
+
+      const ToastContainer = ({ toasts, removeToast }) => {
+        return (
+          <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+            {toasts.map((toast) => (
+              <ToastItem key={toast.id} toast={toast} removeToast={removeToast} />
+            ))}
+          </div>
+        );
+      };
+
+      // Roblox Auth
+      const RobloxAuth = ({ currentProfile, onLogin, onLogout, onError }) => {
+        const [username, setUsername] = useState('');
+        const [isLoading, setIsLoading] = useState(false);
+
+        const handleSave = async () => {
+          if (!username.trim()) return;
+          
+          setIsLoading(true);
+          try {
+            const profile = await searchRobloxUser(username.trim());
+            if (profile) {
+              onLogin(profile);
+            } else {
+              onError('User not found', 'Could not find a Roblox user with that username. Please check spelling.');
+            }
+          } catch (error) {
+            onError('Connection Error', 'Failed to connect to Roblox API. Check your internet or try again later.');
+          } finally {
+            setIsLoading(false);
+          }
+        };
+
+        const handleKeyDown = (e) => {
+          if (e.key === 'Enter') handleSave();
+        };
+
+        if (currentProfile) {
+          return (
+            <div className="bg-surface border border-surfaceHighlight rounded-lg p-6">
+              <div className="flex items-start gap-4">
+                <div className="relative w-16 h-16 rounded-full border-2 border-surfaceHighlight overflow-hidden bg-surfaceHighlight/50 shrink-0">
+                  {currentProfile.avatarUrl ? (
+                      <img src={currentProfile.avatarUrl} alt={currentProfile.name} className="w-full h-full object-cover" />
+                  ) : (
+                      <div className="w-full h-full flex items-center justify-center text-primary font-bold text-xl">
+                          {currentProfile.displayName.slice(0, 2).toUpperCase()}
+                      </div>
+                  )}
+                </div>
+                
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between mb-2 gap-2">
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-lg text-white truncate">{currentProfile.displayName}</h3>
+                      <p className="text-sm text-gray-400 truncate">@{currentProfile.name}</p>
+                    </div>
+                    <button 
+                      onClick={onLogout}
+                      className="px-3 py-1 text-xs font-semibold bg-surfaceHighlight hover:bg-gray-700 text-gray-300 rounded border border-gray-700 transition-colors"
+                    >
+                      Change
+                    </button>
+                  </div>
+                  
+                  <div className="flex flex-wrap gap-4 text-xs text-gray-400 mb-3">
+                    <div>
+                      <span className="uppercase font-semibold block text-gray-500 text-[10px]">User ID</span>
+                      <p className="text-gray-200">{currentProfile.id}</p>
+                    </div>
+                    <div>
+                      <span className="uppercase font-semibold block text-gray-500 text-[10px]">Joined</span>
+                      <p className="text-gray-200">{new Date(currentProfile.created).toLocaleDateString()}</p>
+                    </div>
+                  </div>
+                  
+                  {currentProfile.description && (
+                    <div className="mt-3 pt-3 border-t border-gray-800">
+                      <p className="text-[10px] uppercase font-semibold text-gray-500 mb-1">Description</p>
+                      <p className="text-sm text-gray-300 line-clamp-2">{currentProfile.description}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <div className="bg-surface border border-surfaceHighlight rounded-lg p-4">
+            <div className="flex items-center gap-2 mb-2 text-gray-200">
+              <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+              </svg>
+              <h3 className="font-semibold text-sm">Roblox Account</h3>
+            </div>
+            <p className="text-xs text-gray-400 mb-3">Enter your Roblox username to fetch your profile.</p>
+            <div className="flex gap-2">
+              <input 
+                type="text" 
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                onKeyDown={handleKeyDown}
+                className="flex-1 bg-background border border-gray-700 rounded px-3 py-2 text-sm text-gray-100 placeholder-gray-600 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all"
+                placeholder="Enter Roblox username"
+              />
+              <button 
+                onClick={handleSave}
+                disabled={isLoading || !username}
+                className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded hover:bg-primaryHover disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-[80px] flex items-center justify-center"
+              >
+                {isLoading ? (
+                  <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+                ) : (
+                  'Save'
+                )}
+              </button>
+            </div>
+          </div>
+        );
+      };
+
+      // Activity Feed
+      const ActivityFeed = ({ lastUpdate }) => {
+        const [items, setItems] = useState([]);
+        const groupMembersRef = useRef([]);
+        const avatarsRef = useRef({});
+
+        const generateFakeClaim = (members, avatars, timeOffset = 0) => {
+          const member = members[Math.floor(Math.random() * members.length)];
+          const randomPetCount = Math.floor(Math.random() * 2) + 1;
+          const shuffledPets = [...PETS].sort(() => 0.5 - Math.random());
+          const selectedPets = shuffledPets.slice(0, randomPetCount).map(p => p.name).join(', ');
+          
+          return {
+            id: Date.now() - timeOffset + Math.random(),
+            robloxUserId: member.user.userId,
+            robloxUsername: member.user.username,
+            robloxDisplayName: member.user.displayName,
+            robloxAvatarUrl: avatars[member.user.userId],
+            petNames: selectedPets,
+            createdAt: new Date(Date.now() - timeOffset).toISOString(),
+            isSimulated: true
+          };
+        };
+
+        useEffect(() => {
+          const loadLocalClaims = () => {
+            const stored = localStorage.getItem('claims');
+            if (stored) {
+              try {
+                return JSON.parse(stored);
+              } catch (e) {
+                return [];
+              }
+            }
+            return [];
+          };
+
+          const local = loadLocalClaims();
+          setItems(prev => {
+            const simulated = prev.filter(i => i.isSimulated);
+            const combined = [...local, ...simulated].sort((a, b) => 
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            );
+            return combined.slice(0, 50);
+          });
+        }, [lastUpdate]);
+
+        useEffect(() => {
+          let mounted = true;
+
+          const initGroupData = async () => {
+            const members = await getGroupMembers(GROUP_ID);
+            if (!mounted || members.length === 0) return;
+
+            groupMembersRef.current = members;
+            const userIds = members.map((m) => m.user.userId);
+            const avatars = await getBatchAvatars(userIds);
+            if (mounted) {
+              avatarsRef.current = avatars;
+              const history = [];
+              for (let i = 0; i < 8; i++) {
+                history.push(generateFakeClaim(members, avatars, i * 1000 * 60 * 2));
+              }
+              setItems(prev => {
+                const combined = [...prev, ...history].sort((a, b) => 
+                  new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+                );
+                const seen = new Set();
+                return combined.filter(item => {
+                  const duplicate = seen.has(item.id);
+                  seen.add(item.id);
+                  return !duplicate;
+                }).slice(0, 50);
+              });
+            }
+          };
+
+          initGroupData();
+
+          const interval = setInterval(() => {
+            if (groupMembersRef.current.length > 0) {
+              const newClaim = generateFakeClaim(groupMembersRef.current, avatarsRef.current);
+              setItems(prev => [newClaim, ...prev].slice(0, 50));
+            }
+          }, 4500);
+
+          return () => {
+            mounted = false;
+            clearInterval(interval);
+          };
+        }, []);
+
+        const [now, setNow] = useState(Date.now());
+        useEffect(() => {
+          const timer = setInterval(() => setNow(Date.now()), 10000);
+          return () => clearInterval(timer);
+        }, []);
+
+        const getTimeAgo = (timestamp) => {
+          const then = new Date(timestamp);
+          const diffMs = now - then.getTime();
+          const diffSecs = Math.floor(diffMs / 1000);
+          const diffMins = Math.floor(diffSecs / 60);
+          
+          if (diffSecs < 10) return "just now";
+          if (diffSecs < 60) return `${diffSecs}s ago`;
+          if (diffMins < 60) return `${diffMins}m ago`;
+          return `${Math.floor(diffMins / 60)}h ago`;
+        };
+
+        return (
+          <div className="bg-surface border border-surfaceHighlight rounded-lg h-full flex flex-col max-h-[600px] lg:max-h-[calc(100vh-100px)] overflow-hidden sticky top-6">
+            <div className="p-4 border-b border-gray-800 shrink-0 bg-surface z-10">
+              <h2 className="font-semibold text-lg flex items-center gap-2 text-white">
+                Live Activity
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping-slow absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                </span>
+              </h2>
+              <p className="text-xs text-gray-400 mt-1">Recent claims from <span className="text-primary font-bold">Brazilian Spyder</span></p>
+            </div>
+            
+            <div className="overflow-y-auto p-4 space-y-2 custom-scrollbar flex-1">
+              {items.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-8 text-gray-500 text-sm gap-2">
+                  <div className="w-4 h-4 border-2 border-gray-600 border-t-primary rounded-full animate-spin"></div>
+                  Connecting to group...
+                </div>
+              ) : (
+                items.map((claim) => (
+                  <div key={claim.id} className="flex gap-3 p-3 rounded-md border border-gray-800 bg-background/50 animate-[fadeIn_0.3s_ease-out]">
+                    <div className="w-9 h-9 rounded-full bg-surfaceHighlight overflow-hidden shrink-0 border border-gray-700 shadow-sm">
+                      {claim.robloxAvatarUrl ? (
+                          <img src={claim.robloxAvatarUrl} alt={claim.robloxUsername} className="w-full h-full object-cover" />
+                      ) : (
+                          <div className="w-full h-full flex items-center justify-center text-xs font-bold text-gray-500">
+                              {claim.robloxUsername.slice(0, 2).toUpperCase()}
+                          </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0 flex flex-col justify-center">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-semibold text-sm truncate text-gray-200">{claim.robloxDisplayName}</p>
+                        <span className="text-[10px] text-gray-500 whitespace-nowrap">{getTimeAgo(claim.createdAt)}</span>
+                      </div>
+                      <p className="text-xs text-gray-400 truncate mt-0.5">Claimed <span className="text-primary/90 font-medium">{claim.petNames}</span></p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      // Pet Card
+      const RARITY_COLORS = {
+        standard: 'bg-gray-600',
+        radioactive: 'bg-green-500',
+        secret: 'bg-purple-500',
+      };
+
+      const PetCard = ({ pet, isSelected, onToggle }) => {
+        return (
+          <div className="flex flex-col gap-2">
+            {pet.rarity !== 'standard' && (
+              <span className={`mx-auto px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide text-white ${RARITY_COLORS[pet.rarity]}`}>
+                {pet.rarity}
+              </span>
+            )}
+            <div 
+              onClick={() => onToggle(pet.id)}
+              className={`
+                group cursor-pointer rounded-lg overflow-hidden border transition-all duration-200 hover:-translate-y-1
+                ${isSelected 
+                  ? 'border-primary bg-surface shadow-[0_0_20px_rgba(168,85,247,0.3)]' 
+                  : 'border-surfaceHighlight bg-surface hover:border-gray-600'
+                }
+              `}
+            >
+              <div className="aspect-square relative flex items-center justify-center p-4 bg-background">
+                <img 
+                  src={pet.image} 
+                  alt={pet.name} 
+                  className="w-full h-full object-contain drop-shadow-lg transition-transform group-hover:scale-105" 
+                  loading="lazy"
+                />
+              </div>
+              <div className="p-3">
+                <h3 className="font-semibold text-sm text-center mb-2 text-gray-200 truncate" title={pet.name}>
+                  {pet.name}
+                </h3>
+                <button 
+                  className={`
+                    w-full text-xs font-bold py-1.5 rounded uppercase tracking-wider transition-colors
+                    ${isSelected 
+                      ? 'bg-primary text-white hover:bg-primaryHover' 
+                      : 'bg-surfaceHighlight text-gray-400 hover:bg-gray-700 hover:text-white'
+                    }
+                  `}
+                >
+                  {isSelected ? 'Selected' : 'Select'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // Confirmation Modal
+      const ConfirmationModal = ({ isOpen, onClose, onConfirm, selectedPets, username }) => {
+        if (!isOpen) return null;
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]">
+            <div className="bg-surface border border-surfaceHighlight rounded-xl shadow-2xl w-full max-w-md overflow-hidden transform animate-[scaleIn_0.2s_ease-out]">
+              <div className="flex items-center justify-between p-5 border-b border-surfaceHighlight bg-surfaceHighlight/20">
+                <h3 className="font-bold text-lg text-white">Confirm Selection</h3>
+                <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div className="p-6 space-y-6">
+                <div className="space-y-3">
+                  {selectedPets.map(pet => (
+                    <div key={pet.id} className="flex items-center gap-4 bg-background p-3 rounded-lg border border-surfaceHighlight group hover:border-primary/30 transition-colors">
+                      <div className="w-14 h-14 bg-surfaceHighlight/50 rounded-md p-2 shrink-0 border border-surfaceHighlight">
+                        <img src={pet.image} alt={pet.name} className="w-full h-full object-contain" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-gray-200 truncate">{pet.name}</p>
+                          <p className="text-xs text-gray-500 font-medium">Quantity: x1</p> 
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="h-px bg-surfaceHighlight"></div>
+                <div>
+                  <p className="text-sm text-gray-500 mb-1">Roblox Username</p>
+                  <p className="font-medium text-lg text-gray-200">@{username}</p>
+                </div>
+              </div>
+              <div className="p-5 bg-surfaceHighlight/30 flex justify-end gap-3 border-t border-surfaceHighlight">
+                <button 
+                  onClick={onClose}
+                  className="px-5 py-2.5 text-sm font-semibold text-gray-300 hover:text-white hover:bg-surfaceHighlight rounded-lg transition-colors border border-transparent hover:border-gray-600"
+                >
+                  Cancel
+                </button>
+                <button 
+                  onClick={onConfirm}
+                  className="px-8 py-2.5 text-sm font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-lg shadow-red-900/20 transition-all active:scale-95 flex items-center gap-2"
+                >
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // Processing Modal
+      const ProcessingModal = ({ isOpen, onClose, onComplete }) => {
+        const [step, setStep] = useState(0);
+        const [isFinalizing, setIsFinalizing] = useState(false);
+
+        useEffect(() => {
+          if (isOpen) {
+            setStep(0);
+            setIsFinalizing(false);
+            const t1 = setTimeout(() => setStep(1), 800);
+            const t2 = setTimeout(() => setStep(2), 2000);
+            return () => {
+              clearTimeout(t1);
+              clearTimeout(t2);
+            };
+          }
+        }, [isOpen]);
+
+        const handleAccept = () => {
+          setIsFinalizing(true);
+          setTimeout(() => {
+            onComplete();
+          }, 1000);
+        };
+
+        if (!isOpen) return null;
+
+        const Step = ({ label, status }) => (
+          <div className="flex items-center gap-3">
+            <div className="shrink-0">
+              {status === 'completed' && (
+                <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-white animate-[scaleIn_0.2s_ease-out]">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+              )}
+              {status === 'active' && (
+                <div className="w-6 h-6 rounded-full border-2 border-green-500 border-t-transparent animate-spin"></div>
+              )}
+              {(status === 'pending' || status === 'waiting') && (
+                <div className={`w-6 h-6 rounded-full border-2 ${status === 'waiting' ? 'border-gray-400 dark:border-gray-500' : 'border-gray-200 dark:border-gray-700'}`}></div>
+              )}
+            </div>
+            <span className={`text-sm font-medium ${status === 'pending' ? 'text-gray-400 dark:text-gray-500' : 'text-gray-800 dark:text-gray-200'}`}>
+              {label}
+            </span>
+          </div>
+        );
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]">
+            <div className="bg-white dark:bg-surface border border-surfaceHighlight rounded-xl shadow-2xl w-full max-w-md overflow-hidden transform animate-[scaleIn_0.2s_ease-out]">
+              <div className="p-6 pb-2 relative">
+                <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+                <h3 className="font-bold text-xl text-gray-900 dark:text-white mb-1">Processing your claim</h3>
+                <p className="text-sm text-gray-500">Please keep this tab open.</p>
+              </div>
+              <div className="px-6 py-4 space-y-4">
+                <Step label="Connecting to account..." status={step > 0 ? 'completed' : step === 0 ? 'active' : 'pending'} />
+                <Step label="Encrypting item transfer..." status={step > 1 ? 'completed' : step === 1 ? 'active' : 'pending'} />
+                <Step label="Finalizing confirmation..." status={isFinalizing ? 'active' : step >= 2 ? 'waiting' : 'pending'} />
+              </div>
+              <div className="p-6 pt-2 flex justify-end gap-3">
+                <button onClick={onClose} className="px-5 py-2.5 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-surfaceHighlight rounded-lg transition-colors border border-gray-300 dark:border-surfaceHighlight">
+                  Cancel
+                </button>
+                <button 
+                  onClick={handleAccept}
+                  disabled={step < 2 || isFinalizing}
+                  className="px-6 py-2.5 text-sm font-bold text-white bg-red-500 hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-lg shadow-red-500/20 transition-all active:scale-95 flex items-center gap-2"
+                >
+                  {isFinalizing ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                      Processing...
+                    </>
+                  ) : (
+                    'Accept'
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // Ready to Claim Modal
+      const ReadyToClaimModal = ({ isOpen, onClose, onJoin }) => {
+        const [countdown, setCountdown] = useState(5);
+
+        useEffect(() => {
+          if (isOpen) {
+            setCountdown(5);
+            const timer = setInterval(() => {
+              setCountdown((prev) => {
+                if (prev <= 1) {
+                  clearInterval(timer);
+                  onJoin();
+                  return 0;
+                }
+                return prev - 1;
+              });
+            }, 1000);
+            return () => clearInterval(timer);
+          }
+        }, [isOpen, onJoin]);
+
+        if (!isOpen) return null;
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]">
+            <div className="bg-white dark:bg-surface border border-surfaceHighlight rounded-xl shadow-2xl w-full max-w-md overflow-hidden transform animate-[scaleIn_0.2s_ease-out]">
+              <div className="p-6 pb-2 flex items-center gap-3 relative">
+                <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+                <div className="w-8 h-8 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-500">
+                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <h3 className="font-bold text-xl text-gray-900 dark:text-white">Ready to Claim</h3>
+              </div>
+              <div className="px-6 py-2">
+                  <div className="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-4 bg-gray-50 dark:bg-background">
+                      <p className="text-xs uppercase font-bold text-gray-500 mb-1">Instructions</p>
+                      <p className="text-sm text-gray-700 dark:text-gray-300">
+                          Join the private server and find <span className="font-bold text-gray-900 dark:text-white">Host</span> in the spawn area to complete your claim.
+                      </p>
+                  </div>
+              </div>
+              <div className="px-6 pt-4 text-sm text-gray-500">
+                  Redirecting in <span className="font-bold text-gray-900 dark:text-white">{countdown} seconds...</span>
+              </div>
+              <div className="p-6 pt-4 flex gap-3">
+                <button 
+                  onClick={onJoin}
+                  className="flex-1 px-5 py-4 text-base font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-xl shadow-red-900/30 transition-all hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2"
+                >
+                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                  Join Now
+                </button>
+                <button 
+                  onClick={onClose}
+                  className="px-5 py-3 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-surfaceHighlight rounded-lg transition-colors border border-gray-300 dark:border-surfaceHighlight"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // App
+      function App() {
+        const [user, setUser] = useState(null);
+        const [selectedPets, setSelectedPets] = useState(new Set());
+        const [toasts, setToasts] = useState([]);
+        const [activityUpdateTrigger, setActivityUpdateTrigger] = useState(0);
+        const [modalState, setModalState] = useState('NONE');
+
+        useEffect(() => {
+          const savedProfile = localStorage.getItem('roblox_profile');
+          if (savedProfile) {
+            try {
+              setUser(JSON.parse(savedProfile));
+            } catch (e) {}
+          }
+        }, []);
+
+        const addToast = (title, message, type) => {
+          const id = Date.now().toString() + Math.random().toString();
+          setToasts(prev => [...prev, { id, title, message, type }]);
+        };
+
+        const removeToast = (id) => {
+          setToasts(prev => prev.filter(t => t.id !== id));
+        };
+
+        const handleLogin = (profile) => {
+          setUser(profile);
+          localStorage.setItem('roblox_profile', JSON.stringify(profile));
+          addToast('Profile loaded', `Welcome, ${profile.displayName}!`, 'success');
+        };
+
+        const handleLogout = () => {
+          setUser(null);
+          localStorage.removeItem('roblox_profile');
+        };
+
+        const togglePet = (id) => {
+          setSelectedPets(prev => {
+            const next = new Set(prev);
+            if (next.has(id)) {
+              next.delete(id);
+            } else {
+              if (next.size >= MAX_SELECTION) {
+                addToast('Maximum selection reached', `You can only select up to ${MAX_SELECTION} pets.`, 'error');
+                return prev;
+              }
+              next.add(id);
+            }
+            return next;
+          });
+        };
+
+        const handleClaimClick = () => {
+          if (selectedPets.size === 0) return;
+          if (!user) {
+            addToast('Login required', 'Please enter your Roblox username first.', 'error');
+            return;
+          }
+          setModalState('CONFIRM');
+        };
+
+        const handleConfirmSelection = () => {
+          setModalState('PROCESSING');
+        };
+
+        const handleProcessingComplete = () => {
+          setModalState('READY');
+        };
+
+        const finalizeClaimAndJoin = () => {
+          if (!user) return;
+          const selectedPetNames = Array.from(selectedPets)
+            .map(id => PETS.find(p => p.id === id)?.name)
+            .filter(Boolean)
+            .join(', ');
+
+          const newClaim = {
+            id: Date.now(),
+            robloxUserId: user.id,
+            robloxUsername: user.name,
+            robloxDisplayName: user.displayName,
+            robloxAvatarUrl: user.avatarUrl,
+            petNames: selectedPetNames,
+            createdAt: new Date().toISOString()
+          };
+
+          const storedClaims = JSON.parse(localStorage.getItem('claims') || '[]');
+          const updatedClaims = [newClaim, ...storedClaims].slice(0, 50);
+          localStorage.setItem('claims', JSON.stringify(updatedClaims));
+          
+          addToast('Claim Initiated', 'Please join the server to collect your pets.', 'success');
+          setSelectedPets(new Set());
+          setActivityUpdateTrigger(prev => prev + 1);
+          setModalState('NONE');
+
+          window.location.href = GAME_URL;
+        };
+
+        const getSelectedPetObjects = () => {
+          return Array.from(selectedPets)
+            .map(id => PETS.find(p => p.id === id))
+            .filter((p) => p !== undefined);
+        };
+
+        const handleDownload = () => {
+            const htmlContent = document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'LiveBrainrotsGiveaway.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
+
+        return (
+          <div className="min-h-screen p-4 md:p-6 lg:p-8 font-sans bg-background text-gray-100">
+            <div className="max-w-7xl mx-auto">
+              <div className="flex flex-col lg:flex-row gap-6">
+                <div className="flex-1 space-y-6">
+                  <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div>
+                      <h1 className="text-3xl lg:text-4xl font-bold mb-2 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
+                        Live Brainrots Giveaway
+                      </h1>
+                      <p className="text-gray-400 text-sm md:text-base">
+                        Claim limited-time pets before they expire.
+                      </p>
+                      <div className="flex flex-wrap items-center gap-4 mt-3">
+                        <p className="text-xs text-gray-500 font-medium mr-1">Made by Cærl Nasād.</p>
+                        
+                        {/* YouTube */}
+                        <a 
+                          href={YOUTUBE_URL} 
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          className="w-10 h-10 rounded-full bg-surfaceHighlight hover:bg-red-600 flex items-center justify-center text-gray-400 hover:text-white transition-all duration-300 hover:scale-110 shadow-lg"
+                          title="YouTube"
+                        >
+                          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+                          </svg>
+                        </a>
+
+                        {/* TikTok */}
+                        <a 
+                          href={TIKTOK_URL} 
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          className="w-10 h-10 rounded-full bg-surfaceHighlight hover:bg-pink-500 flex items-center justify-center text-gray-400 hover:text-white transition-all duration-300 hover:scale-110 shadow-lg"
+                          title="TikTok"
+                        >
+                           <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.65-1.62-1.12v8.76c0 5.29-5.43 7.82-8.91 5.8-2.58-1.5-3.32-4.99-1.52-7.53 1.25-1.78 3.53-2.54 5.56-1.89.24.08.48.18.71.29v4.21c-.26-.14-.53-.26-.81-.33-.67-.18-1.41-.09-2.02.32-.88.59-1.17 1.83-.62 2.77.49.85 1.58 1.17 2.47.78.65-.29.98-.99.98-1.71v-18.36h.18z"/>
+                          </svg>
+                        </a>
+
+                        <a 
+                          href={GROUP_URL} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-3 py-1.5 bg-surfaceHighlight hover:bg-gray-700 border border-gray-600 rounded-full text-xs font-bold text-gray-300 transition-all hover:scale-105 shadow-md"
+                        >
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+                          Join Brazilian Spyder
+                        </a>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                         <button 
+                            onClick={handleDownload}
+                            className="flex items-center gap-1.5 px-3 py-1 bg-surfaceHighlight hover:bg-gray-700 border border-gray-600 text-white text-[10px] font-bold uppercase rounded tracking-wider shadow-sm transition-colors"
+                        >
+                            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                            Download App
+                        </button>
+                        <div className="flex items-center gap-1.5 px-2 py-1 bg-red-600 text-white text-[10px] font-bold uppercase rounded tracking-wider shadow-[0_0_10px_rgba(220,38,38,0.5)] self-start h-fit">
+                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                            Live
+                        </div>
+                    </div>
+                  </header>
+
+                  <RobloxAuth 
+                    currentProfile={user} 
+                    onLogin={handleLogin} 
+                    onLogout={handleLogout} 
+                    onError={(t, m) => addToast(t, m, 'error')}
+                  />
+
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-gray-800 pt-6">
+                    <div>
+                      <h2 className="text-xl font-semibold text-white">Choose Pets</h2>
+                      <p className="text-sm text-gray-400">
+                        <span className={selectedPets.size === MAX_SELECTION ? 'text-primary font-bold' : ''}>
+                          {selectedPets.size}
+                        </span> selected (Max {MAX_SELECTION})
+                      </p>
+                    </div>
+                    
+                    <div className="bg-surface border border-surfaceHighlight p-4 rounded-lg w-full sm:w-auto flex items-center justify-between sm:justify-start gap-6">
+                      <div className="text-center">
+                         <p className="text-[10px] text-gray-500 uppercase tracking-wider font-bold">Selected</p>
+                         <p className="text-2xl font-bold text-white leading-none mt-1">{selectedPets.size}</p>
+                      </div>
+                      <button 
+                        onClick={handleClaimClick}
+                        disabled={selectedPets.size === 0}
+                        className="flex-1 sm:flex-none btn btn-primary bg-primary hover:bg-primaryHover disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-2 rounded font-semibold transition-all active:scale-95 flex items-center gap-2 shadow-lg shadow-primary/20"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Claim Now
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pb-8">
+                    {PETS.map(pet => (
+                      <PetCard 
+                        key={pet.id} 
+                        pet={pet} 
+                        isSelected={selectedPets.has(pet.id)} 
+                        onToggle={togglePet} 
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="lg:w-80 shrink-0">
+                   <ActivityFeed lastUpdate={activityUpdateTrigger} />
+                </div>
+
+              </div>
+            </div>
+
+            <ConfirmationModal 
+              isOpen={modalState === 'CONFIRM'}
+              onClose={() => setModalState('NONE')}
+              onConfirm={handleConfirmSelection}
+              selectedPets={getSelectedPetObjects()}
+              username={user?.name || ''}
+            />
+
+            <ProcessingModal 
+              isOpen={modalState === 'PROCESSING'}
+              onClose={() => setModalState('NONE')}
+              onComplete={handleProcessingComplete}
+            />
+
+            <ReadyToClaimModal 
+              isOpen={modalState === 'READY'}
+              onClose={() => setModalState('NONE')}
+              onJoin={finalizeClaimAndJoin}
+            />
+
+            <ToastContainer toasts={toasts} removeToast={removeToast} />
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
